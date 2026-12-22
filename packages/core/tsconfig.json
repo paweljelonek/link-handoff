@@ -1,4 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // DOM provides the WHATWG URL typings shared by browsers and Node.js;
+    // ESLint forbids the browser-only globals in core.
+    "lib": ["ES2024", "DOM"]
+  },
   "include": ["src", "test"]
 }
