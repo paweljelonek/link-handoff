@@ -1,0 +1,35 @@
+# Local planning notes (never committed)
+.plan/
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+out/
+*.tsbuildinfo
+
+# Test output
+coverage/
+
+# Packaging output
+artifacts/
+*.zip
+
+# Keys (the private extension key is never stored in the repository)
+*.pem
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.*

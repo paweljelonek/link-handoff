@@ -1,0 +1,16 @@
+{
+  "name": "@link-handoff/extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Link Handoff browser extension (Manifest V3).",
+  "license": "MIT",
+  "author": "Pawel Jelonek",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@link-handoff/core": "0.1.0"
+  }
+}

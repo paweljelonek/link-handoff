@@ -1,0 +1,16 @@
+{
+  "name": "@link-handoff/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pure logic shared by the Link Handoff extension and native host: URL rules, configuration and protocol.",
+  "license": "MIT",
+  "author": "Pawel Jelonek",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

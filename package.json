@@ -1,0 +1,43 @@
+{
+  "name": "link-handoff",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open external links from web apps such as Microsoft Teams in the system default browser.",
+  "license": "MIT",
+  "author": "Pawel Jelonek",
+  "type": "module",
+  "workspaces": [
+    "packages/core",
+    "packages/extension",
+    "packages/native-host"
+  ],
+  "engines": {
+    "node": ">=26.13.0 <27",
+    "npm": ">=11"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -p tsconfig.json && npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "build": "npm run build --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/chrome": "0.3.10",
+    "@types/node": "26.6.12",
+    "@vitest/coverage-v8": "5.1.2",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "globals": "17.15.1",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}
