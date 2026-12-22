@@ -9,5 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Monorepo with `core`, `extension` and `native-host` workspaces.
-- Strict TypeScript, ESLint, Prettier and Vitest tooling.
+- Microsoft Edge extension (Manifest V3) that hands external links opened from configured sources
+  over to the system default browser, with Microsoft Teams built in.
+- Per-source hosts kept in the browser, global exceptions and a setting for SharePoint and OneDrive
+  file links (default browser by default).
+- Toolbar icon that toggles the extension and shows `OFF` or a `!` badge for native host problems.
+- Options page with native host status, connection test and per-OS install steps.
+- Native messaging host for Linux, Windows and macOS that validates URLs and opens them without a
+  shell; built as a single executable with install, update, uninstall and status commands.
+- Installer scripts per OS, packaging scripts with SHA-256 checksums, CI and a manual release
+  workflow.

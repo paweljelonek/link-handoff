@@ -24,7 +24,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "build": "npm run build --workspaces --if-present"
+    "build": "npm run build --workspaces --if-present",
+    "package": "npm run build && node scripts/package-extension.mjs",
+    "package:host": "npm run build:sea --workspace @link-handoff/native-host && node scripts/package-host.mjs",
+    "checksums": "node scripts/checksums.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -160,7 +160,7 @@ describe('install instructions', () => {
 
   it.each([
     ['linux', './install.sh'],
-    ['mac', 'Apple silicon or Intel'],
+    ['mac', 'link-handoff-host-darwin-arm64 for Apple silicon'],
     ['win', 'install.ps1'],
     ['other', 'Linux, macOS and Windows only'],
   ] as const)('gives steps for %s', (os, text) => {

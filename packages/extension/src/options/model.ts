@@ -189,13 +189,13 @@ export function installSteps(os: BrowserOs): string[] {
       ];
     case 'mac':
       return [
-        `${download} (link-handoff-host-macos)`,
-        'In Terminal, in the extracted folder, run: ./install.sh (it picks Apple silicon or Intel)',
+        `${download} (link-handoff-host-darwin-arm64 for Apple silicon, link-handoff-host-darwin-x64 for Intel)`,
+        'In Terminal, in the extracted folder, run: ./install.sh',
         ...finish,
       ];
     case 'win':
       return [
-        `${download} (link-handoff-host-windows-x64)`,
+        `${download} (link-handoff-host-win32-x64)`,
         'In the extracted folder, run: powershell -ExecutionPolicy Bypass -File .\\install.ps1',
         ...finish,
       ];

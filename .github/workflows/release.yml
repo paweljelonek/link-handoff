@@ -1,0 +1,123 @@
+name: Release packages
+
+# Builds everything needed for a release and keeps it as workflow artifacts.
+# It publishes nothing: no store upload and no GitHub Release.
+#
+# Until the public beta it runs only when started by hand (Actions > Release
+# packages > Run workflow). For the public beta, uncomment the `push` trigger
+# below so that pushing a tag such as v0.2.0-beta.1 builds the packages too.
+on:
+  workflow_dispatch:
+  # push:
+  #   tags: ['v*-beta*']
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:coverage
+
+  extension:
+    name: Extension package
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-extension
+          path: artifacts/*.zip
+          if-no-files-found: error
+
+  native-host:
+    name: Native host (${{ matrix.target }})
+    needs: checks
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux-x64
+          - os: windows-latest
+            target: win32-x64
+          - os: macos-latest
+            target: darwin-arm64
+          - os: macos-15-intel
+            target: darwin-x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build the single executable
+        run: npm run build:sea --workspace @link-handoff/native-host
+      - name: Check the target
+        run: |
+          binary=$(ls packages/native-host/dist/sea/link-handoff-host-${{ matrix.target }}*)
+          echo "BINARY=$PWD/$binary" >> "$GITHUB_ENV"
+      - name: Smoke test
+        run: npm run smoke --workspace @link-handoff/native-host -- "$BINARY"
+      - name: Package with installer scripts
+        run: node scripts/package-host.mjs "$BINARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-host-${{ matrix.target }}
+          path: artifacts/*.zip
+          if-no-files-found: error
+
+  checksums:
+    name: Checksums
+    needs: [extension, native-host]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: package-*
+          path: artifacts
+          merge-multiple: true
+      - run: node scripts/checksums.mjs artifacts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: link-handoff-release
+          path: artifacts/
+          if-no-files-found: error
