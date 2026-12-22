@@ -17,6 +17,7 @@ export interface CompiledConfig {
   readonly globalExceptions: readonly HostPattern[];
   /** File hosts that stay in the browser; empty when file links go to the default browser. */
   readonly keptFileHosts: readonly HostPattern[];
+  readonly debugLogging: boolean;
 }
 
 export type IgnoreReason =
@@ -62,6 +63,7 @@ export function compileConfig(config: Config): CompiledConfig {
       })),
     globalExceptions: parsePatterns(config.globalExceptions),
     keptFileHosts: config.fileLinks === 'stay-in-browser' ? parsePatterns(FILE_LINK_HOSTS) : [],
+    debugLogging: config.debugLogging,
   };
 }
 

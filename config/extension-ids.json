@@ -1,0 +1,5 @@
+{
+  "$comment": "Extension ids allowed to call the native host. 'development' is derived from the manifest key; add the Microsoft Edge Add-ons id once the extension is published.",
+  "development": "ijllemnldlcjjdehfbgepcheidlfendp",
+  "edgeAddons": null
+}

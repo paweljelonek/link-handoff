@@ -55,6 +55,11 @@ describe('compileConfig', () => {
     expect(config.globalExceptions.map((pattern) => pattern.host)).toEqual(['ok.example']);
   });
 
+  it('carries the debug logging flag', () => {
+    expect(compiled().debugLogging).toBe(false);
+    expect(compiled({ debugLogging: true }).debugLogging).toBe(true);
+  });
+
   it('keeps file hosts only when file links stay in the browser', () => {
     expect(compiled().keptFileHosts).toEqual([]);
     expect(compiled({ fileLinks: 'stay-in-browser' }).keptFileHosts.length).toBeGreaterThan(0);

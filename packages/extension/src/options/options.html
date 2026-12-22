@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Link Handoff options</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="icons/icon-on-48.png" alt="" width="48" height="48" />
+        <div>
+          <h1>Link Handoff</h1>
+          <p class="lead">
+            Opens external links from web apps such as Microsoft Teams in your default browser.
+          </p>
+        </div>
+      </header>
+
+      <p id="load-problem" class="notice error" role="alert" hidden></p>
+
+      <section aria-labelledby="host-heading">
+        <h2 id="host-heading">Native host</h2>
+        <p>
+          A small helper program, the native host, opens links in your default browser. It must be
+          installed once per computer.
+        </p>
+        <p id="host-status" class="status" role="status"></p>
+        <p><button id="test-connection" type="button">Test connection</button></p>
+        <details id="install-help">
+          <summary>How to install the native host</summary>
+          <ol id="install-steps"></ol>
+        </details>
+      </section>
+
+      <form id="settings" novalidate>
+        <section aria-labelledby="general-heading">
+          <h2 id="general-heading">General</h2>
+          <label class="check">
+            <input type="checkbox" id="enabled" />
+            Hand external links over to the default browser
+          </label>
+          <fieldset>
+            <legend>SharePoint and OneDrive files</legend>
+            <label class="check">
+              <input type="radio" name="fileLinks" value="default-browser" />
+              Open in the default browser
+            </label>
+            <label class="check">
+              <input type="radio" name="fileLinks" value="stay-in-browser" />
+              Keep in this browser, which is already signed in to Microsoft 365
+            </label>
+          </fieldset>
+          <label class="check">
+            <input type="checkbox" id="debugLogging" />
+            Detailed native host log (includes the URLs you open; for troubleshooting)
+          </label>
+        </section>
+
+        <section aria-labelledby="sources-heading">
+          <h2 id="sources-heading">Sources</h2>
+          <p class="hint">
+            Links are handed over only from tabs of these sites. Links to the hosts kept in this
+            browser, such as the site itself and its sign-in pages, open here as usual.
+          </p>
+          <div id="sources"></div>
+          <div class="add-source">
+            <label for="new-source-name">New source</label>
+            <input id="new-source-name" type="text" placeholder="Name, e.g. Outlook on the web" />
+            <button id="add-source" type="button">Add source</button>
+          </div>
+        </section>
+
+        <section aria-labelledby="exceptions-heading">
+          <h2 id="exceptions-heading">Always keep in this browser</h2>
+          <p class="hint">Hosts that never leave this browser, whichever source they come from.</p>
+          <textarea id="globalExceptions" rows="4" spellcheck="false"></textarea>
+        </section>
+
+        <div class="actions">
+          <button id="save" type="submit" class="primary">Save</button>
+          <div id="save-result" role="status"></div>
+        </div>
+      </form>
+
+      <section aria-labelledby="patterns-heading">
+        <h2 id="patterns-heading">Host patterns</h2>
+        <ul class="hint">
+          <li><code>example.com</code> matches only example.com.</li>
+          <li>
+            <code>*.example.com</code> matches every subdomain, such as www.example.com, but not
+            example.com itself.
+          </li>
+          <li><code>example.com:8443</code> also requires the port.</li>
+          <li>One pattern per line. Internationalised names may be written in either form.</li>
+        </ul>
+      </section>
+    </main>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

@@ -8,7 +8,9 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "build:sea": "node scripts/build-sea.mjs",
+    "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
     "@link-handoff/core": "0.1.0"

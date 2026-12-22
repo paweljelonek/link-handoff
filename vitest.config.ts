@@ -44,7 +44,12 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
       include: ['packages/*/src/**/*.ts'],
-      exclude: ['packages/extension/src/options/**'],
+      exclude: [
+        // Composition roots and pages only wire tested modules to browser APIs.
+        'packages/extension/src/background/index.ts',
+        'packages/native-host/src/main.ts',
+        'packages/extension/src/options/options.ts',
+      ],
       thresholds: {
         'packages/core/src/**/*.ts': allMetrics(CORE_COVERAGE),
         'packages/native-host/src/**/*.ts': allMetrics(NATIVE_HOST_COVERAGE),

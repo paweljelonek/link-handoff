@@ -1,0 +1,155 @@
+:root {
+  color-scheme: light dark;
+  --accent: #2563eb;
+  --ok: #15803d;
+  --error: #b91c1c;
+  --warning: #b45309;
+  --muted: #6b7280;
+  --border: color-mix(in srgb, currentColor 20%, transparent);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+header {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+h2 {
+  font-size: 1.15rem;
+  margin-top: 2rem;
+}
+
+.lead,
+.hint {
+  color: var(--muted);
+}
+
+.status:empty {
+  display: none;
+}
+
+.status[data-tone='ok'] {
+  color: var(--ok);
+}
+
+.status[data-tone='error'] {
+  color: var(--error);
+}
+
+.status[data-tone='warning'] {
+  color: var(--warning);
+}
+
+.notice.error {
+  border: 1px solid var(--error);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  color: var(--error);
+}
+
+fieldset {
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  margin: 1rem 0;
+}
+
+label.check {
+  display: block;
+  margin: 0.4rem 0;
+}
+
+.source {
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.source-header {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.source-header input[type='text'] {
+  flex: 1;
+  font-weight: 600;
+}
+
+.field {
+  display: block;
+  margin-top: 0.75rem;
+}
+
+textarea,
+input[type='text'] {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  padding: 0.4rem 0.5rem;
+}
+
+textarea {
+  font-family: ui-monospace, monospace;
+}
+
+.add-source {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.add-source label {
+  grid-column: 1 / -1;
+}
+
+button {
+  font: inherit;
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+}
+
+button.primary {
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 0.4rem;
+}
+
+.actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 2rem;
+}
+
+#save-result[data-tone='ok'] {
+  color: var(--ok);
+}
+
+#save-result[data-tone='error'] {
+  color: var(--error);
+}
+
+code {
+  font-family: ui-monospace, monospace;
+}

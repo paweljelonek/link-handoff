@@ -8,7 +8,14 @@ import tseslint from 'typescript-eslint';
 const ALLOWED_NUMBERS = [-1, 0, 1];
 
 export default defineConfig(
-  globalIgnores(['**/dist/', '**/coverage/', '**/node_modules/', 'artifacts/', '.plan/']),
+  globalIgnores([
+    '**/dist/',
+    '**/dist-test/',
+    '**/coverage/',
+    '**/node_modules/',
+    'artifacts/',
+    '.plan/',
+  ]),
   js.configs.recommended,
   {
     files: ['**/*.ts'],

@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Link Handoff",
+  "version": "0.0.0",
+  "description": "Opens external links from web apps such as Microsoft Teams in your default browser.",
+  "author": "Pawel Jelonek",
+  "icons": {
+    "16": "icons/icon-on-16.png",
+    "32": "icons/icon-on-32.png",
+    "48": "icons/icon-on-48.png",
+    "128": "icons/icon-on-128.png"
+  },
+  "minimum_chrome_version": "120",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAiz5KZH9KHOkWhs2Vr1hBw5rv4CDQB7i0HqA/vNd9Xt3YR7rovllNcIWMVUApyJRoqC7eWHAdqKfA9X2Oay3d1zN0b2AdSYFKeRIFawBi9lkm30Sd1IcPSRJz/0jzKnDaEOXV7/SoKEFYGt1hCST6Bo36s7rPdOubmK/EoYBeLaLXIMqY6ZTUqXYXsO1dzyJzotQwWNhEbPW3kZOFXzKKNdoQcvKt9X3QEKUi5H6R6Hv2ab7NGfree3Kq3iZSyeVA0HhuSi64BVcRWqo2zed6rMOSjHwR2t6/9vb7UENM7IWUB5dFZiv6BOsP/hEGOXakUDqcXHPaALyjD61CzuSzHQIDAQAB",
+  "permissions": ["nativeMessaging", "webNavigation", "storage"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Link Handoff",
+    "default_icon": {
+      "16": "icons/icon-on-16.png",
+      "32": "icons/icon-on-32.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
+}
