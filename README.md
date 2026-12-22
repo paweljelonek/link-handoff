@@ -1,7 +1,8 @@
 # Link Handoff
 
 Opens links from Microsoft Teams (and other web apps) running in Microsoft Edge in your **default
-browser** instead. Works on Linux, Windows and macOS. Status: beta in preparation.
+browser** instead. Works on Linux, Windows and macOS. Status: 0.1.0, ready-made packages for Linux
+only for now.
 
 ## Why this exists
 
@@ -15,9 +16,11 @@ to open in my own browser, and that is how this extension came about.
 
 ## Install
 
-1. **Extension:** from Edge Add-ons (planned). For development: `npm run build`, then load
-   `packages/extension/dist` as an unpacked extension in `edge://extensions`.
-2. **Helper program**, once per computer: download the zip for your system, extract it and run
+1. **Extension:** from Edge Add-ons (planned). Until then, extract the extension zip from
+   [Releases](https://github.com/paweljelonek/link-handoff/releases) and load the folder with
+   **Load unpacked** in `edge://extensions` (developer mode on).
+2. **Helper program**, once per computer: download the zip for your system from Releases (or build
+   it with `npm run package:host`), extract it and run
    `./install.sh` (Linux, macOS) or `powershell -ExecutionPolicy Bypass -File install.ps1`
    (Windows). Restart Edge.
 

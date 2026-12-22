@@ -1,15 +1,18 @@
 name: Release packages
 
-# Builds everything needed for a release and keeps it as workflow artifacts.
-# It publishes nothing: no store upload and no GitHub Release.
+# Builds the release packages and keeps them as workflow artifacts. Started by
+# hand only (Actions > Release packages > Run workflow), from main or a tag.
 #
-# Until the public beta it runs only when started by hand (Actions > Release
-# packages > Run workflow). For the public beta, uncomment the `push` trigger
-# below so that pushing a tag such as v0.2.0-beta.1 builds the packages too.
+# By default only the Linux helper is built; tick "all_platforms" to build and
+# smoke test Windows and macOS too. Started from a tag such as v0.1.0, it also
+# publishes a GitHub Release with the packages and their checksums.
 on:
   workflow_dispatch:
-  # push:
-  #   tags: ['v*-beta*']
+    inputs:
+      all_platforms:
+        description: Build the native host for Windows and macOS as well
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,6 +20,7 @@ permissions:
 jobs:
   checks:
     name: Checks
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -82,7 +86,7 @@ jobs:
           cache-dependency-path: |
             native-host/go.sum
             native-host/tools/go.sum
-      - run: node scripts/build-host.mjs --target all
+      - run: node scripts/build-host.mjs --target ${{ inputs.all_platforms && 'all' || 'linux-x64' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: host-executables
@@ -95,15 +99,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-            target: linux-x64
-          - os: windows-latest
-            target: win32-x64
-          - os: macos-latest
-            target: darwin-arm64
-          - os: macos-15-intel
-            target: darwin-x64
+        include: >-
+          ${{ fromJSON(inputs.all_platforms && '[
+            {"os": "ubuntu-latest", "target": "linux-x64"},
+            {"os": "windows-latest", "target": "win32-x64"},
+            {"os": "macos-latest", "target": "darwin-arm64"},
+            {"os": "macos-15-intel", "target": "darwin-x64"}
+          ]' || '[{"os": "ubuntu-latest", "target": "linux-x64"}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     defaults:
@@ -165,3 +167,26 @@ jobs:
           name: link-handoff-release
           path: artifacts/
           if-no-files-found: error
+
+  github-release:
+    name: GitHub Release
+    needs: checksums
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: link-handoff-release
+          path: artifacts
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          prerelease=()
+          case "$TAG" in *-*) prerelease=(--prerelease) ;; esac
+          gh release create "$TAG" artifacts/* --repo "$GITHUB_REPOSITORY" \
+            --title "Link Handoff ${TAG#v}" --generate-notes "${prerelease[@]}"
