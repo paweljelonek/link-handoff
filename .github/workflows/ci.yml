@@ -17,29 +17,6 @@ jobs:
   checks:
     name: Lint, types, tests and build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run format:check
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run test:coverage
-      - run: npm run build
-
-  native-host:
-    name: Native host (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,13 +26,77 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: native-host/go.mod
+          cache-dependency-path: |
+            native-host/go.sum
+            native-host/tools/go.sum
       - run: npm ci
-      - name: Unit and integration tests
-        run: npx vitest run --project native-host
-      - name: Build the single executable
-        run: npm run build:sea --workspace @link-handoff/native-host
-      - name: Smoke test the executable
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - run: npm run test:host
+      - run: npm run build
+
+  host-security:
+    name: Native host vulnerabilities and fuzzing
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: native-host/go.mod
+          cache-dependency-path: |
+            native-host/go.sum
+            native-host/tools/go.sum
+      - name: Known vulnerabilities
+        run: npm run vuln:host
+      - name: Fuzzing
+        run: npm run fuzz:host -- 30s
+
+  native-host:
+    name: Native host (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
         shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: native-host/go.mod
+          cache-dependency-path: |
+            native-host/go.sum
+            native-host/tools/go.sum
+      - name: Lint for this platform
+        run: npm run lint:host
+      - name: Unit and integration tests
+        # The race detector needs cgo, which the Windows runner does not set up.
+        run: node scripts/test-host.mjs ${{ runner.os == 'Windows' && '--no-race' || '' }}
+      - name: Build
+        run: npm run build:host
+      - name: Smoke test the executable
         run: |
-          binary=$(ls packages/native-host/dist/sea/link-handoff-host-*)
-          npm run smoke --workspace @link-handoff/native-host -- "$PWD/$binary"
+          binary=$(ls native-host/dist/link-handoff-host-*)
+          node scripts/smoke-host.mjs "$PWD/$binary"
+      - name: Check the ad-hoc signature
+        if: runner.os == 'macOS'
+        run: codesign --verify --verbose native-host/dist/link-handoff-host-darwin-*

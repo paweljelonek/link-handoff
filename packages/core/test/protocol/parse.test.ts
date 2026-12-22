@@ -1,84 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import {
-  MAX_REQUEST_BYTES,
-  MAX_RESPONSE_BYTES,
-  PROTOCOL_VERSION,
-  SUPPORTED_PROTOCOL,
-  errorResponse,
-} from '../../src/protocol/messages.ts';
-import { parseRequest, parseResponse } from '../../src/protocol/parse.ts';
+import { PROTOCOL_VERSION } from '../../src/protocol/messages.ts';
+import { parseResponse } from '../../src/protocol/parse.ts';
 
 const ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
 
 describe('protocol constants', () => {
-  it('uses version 1 and the browser size limits', () => {
+  it('uses version 1', () => {
     expect(PROTOCOL_VERSION).toBe(1);
-    expect(SUPPORTED_PROTOCOL).toEqual({ min: 1, max: 1 });
-    expect(MAX_REQUEST_BYTES).toBe(65_536);
-    expect(MAX_RESPONSE_BYTES).toBe(1_048_576);
-  });
-
-  it('builds error responses', () => {
-    expect(errorResponse(null, { code: 'BAD_JSON', message: 'x' })).toEqual({
-      v: 1,
-      id: null,
-      ok: false,
-      error: { code: 'BAD_JSON', message: 'x' },
-    });
-  });
-});
-
-describe('parseRequest', () => {
-  it('reads a ping', () => {
-    expect(parseRequest({ v: 1, id: ID, type: 'ping' })).toEqual({
-      ok: true,
-      value: { v: 1, id: ID, type: 'ping' },
-    });
-  });
-
-  it('reads an open request with the debug flag and drops unknown fields', () => {
-    expect(
-      parseRequest({ v: 1, id: ID, type: 'open', url: 'https://example.com/', debug: true, x: 1 }),
-    ).toEqual({
-      ok: true,
-      value: { v: 1, id: ID, type: 'open', url: 'https://example.com/', debug: true },
-    });
-  });
-
-  it.each([
-    [null, null, 'BAD_REQUEST'],
-    [[], null, 'BAD_REQUEST'],
-    [{ v: 1, type: 'ping' }, null, 'BAD_REQUEST'],
-    [{ v: 1, id: '', type: 'ping' }, null, 'BAD_REQUEST'],
-    [{ v: 1, id: 'a b', type: 'ping' }, null, 'BAD_REQUEST'],
-    [{ v: 1, id: 'x'.repeat(65), type: 'ping' }, null, 'BAD_REQUEST'],
-    [{ id: ID, type: 'ping' }, ID, 'BAD_REQUEST'],
-    [{ v: '1', id: ID, type: 'ping' }, ID, 'BAD_REQUEST'],
-    [{ v: 1.5, id: ID, type: 'ping' }, ID, 'BAD_REQUEST'],
-    [{ v: 0, id: ID, type: 'ping' }, ID, 'BAD_REQUEST'],
-    [{ v: 1, id: ID, type: 'ping', debug: 'yes' }, ID, 'BAD_REQUEST'],
-    [{ v: 1, id: ID }, ID, 'BAD_REQUEST'],
-    [{ v: 1, id: ID, type: 'open' }, ID, 'BAD_REQUEST'],
-    [{ v: 1, id: ID, type: 'open', url: 42 }, ID, 'BAD_REQUEST'],
-    [{ v: 1, id: ID, type: 'shell', command: 'rm' }, ID, 'UNKNOWN_TYPE'],
-  ])('rejects %j', (value, id, code) => {
-    const result = parseRequest(value);
-    expect(result.ok ? null : { id: result.error.id, code: result.error.code }).toEqual({
-      id,
-      code,
-    });
-  });
-
-  it('reports an unsupported version with the supported range', () => {
-    expect(parseRequest({ v: 2, id: ID, type: 'ping' })).toEqual({
-      ok: false,
-      error: {
-        id: ID,
-        code: 'UNSUPPORTED_VERSION',
-        message: 'Protocol version 2 is not supported',
-        protocol: { min: 1, max: 1 },
-      },
-    });
   });
 });
 

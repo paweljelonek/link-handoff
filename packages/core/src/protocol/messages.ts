@@ -6,20 +6,6 @@ export interface ProtocolRange {
   readonly max: number;
 }
 
-export const SUPPORTED_PROTOCOL: ProtocolRange = { min: PROTOCOL_VERSION, max: PROTOCOL_VERSION };
-
-const KIBIBYTE = 1024;
-const MEBIBYTE = KIBIBYTE * KIBIBYTE;
-const MAX_REQUEST_KIBIBYTES = 64;
-
-/** Largest request the native host accepts, in bytes. Requests are tiny; anything bigger is abuse. */
-export const MAX_REQUEST_BYTES = MAX_REQUEST_KIBIBYTES * KIBIBYTE;
-/** Largest message a native host may send to the browser, in bytes (browser limit). */
-export const MAX_RESPONSE_BYTES = MEBIBYTE;
-
-/** Request ids: up to 64 letters, digits or hyphens; `crypto.randomUUID()` fits. */
-export const REQUEST_ID_PATTERN = /^[A-Za-z0-9-]{1,64}$/;
-
 /** Errors reported by the native host in an error response. */
 export const HOST_ERROR_CODES = [
   'BAD_FRAME',
@@ -106,7 +92,3 @@ export interface ErrorResponse {
 }
 
 export type HostResponse = PongResponse | OpenedResponse | ErrorResponse;
-
-export function errorResponse(id: string | null, error: HostError): ErrorResponse {
-  return { v: PROTOCOL_VERSION, id, ok: false, error };
-}

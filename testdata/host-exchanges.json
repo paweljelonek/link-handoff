@@ -1,0 +1,347 @@
+{
+  "$comment": "Golden native messaging exchanges: input is a framed JSON text (json) or raw bytes (hex); response is the exact JSON body of the single reply, with {{version}} and {{platform}} standing for the build. opened lists the URLs handed to the opener. Unless closeInput is true, stdin stays open like in the browser.",
+  "exchanges": [
+    {
+      "name": "ping",
+      "input": {
+        "json": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"ping\"}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":true,\"type\":\"pong\",\"host\":{\"version\":\"{{version}}\",\"platform\":\"{{platform}}\",\"protocol\":{\"min\":1,\"max\":1}}}",
+      "opened": []
+    },
+    {
+      "name": "ping with debug false and unknown fields",
+      "input": {
+        "json": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"ping\",\"debug\":false,\"extra\":[1,{\"a\":null}]}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":true,\"type\":\"pong\",\"host\":{\"version\":\"{{version}}\",\"platform\":\"{{platform}}\",\"protocol\":{\"min\":1,\"max\":1}}}",
+      "opened": []
+    },
+    {
+      "name": "version written as 1.0",
+      "input": {
+        "json": "{\"v\":1.0,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"ping\"}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":true,\"type\":\"pong\",\"host\":{\"version\":\"{{version}}\",\"platform\":\"{{platform}}\",\"protocol\":{\"min\":1,\"max\":1}}}",
+      "opened": []
+    },
+    {
+      "name": "last duplicate key wins",
+      "input": {
+        "json": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"shell\",\"type\":\"ping\"}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":true,\"type\":\"pong\",\"host\":{\"version\":\"{{version}}\",\"platform\":\"{{platform}}\",\"protocol\":{\"min\":1,\"max\":1}}}",
+      "opened": []
+    },
+    {
+      "name": "open",
+      "input": {
+        "json": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"open\",\"url\":\"https://example.com/a?b=c&d=e|f^g%25#h\"}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":true,\"type\":\"opened\"}",
+      "opened": ["https://example.com/a?b=c&d=e|f^g%25#h"]
+    },
+    {
+      "name": "open with debug",
+      "input": {
+        "json": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"open\",\"url\":\"https://teams.microsoft.com/l/meetup-join/19%3ameeting%40thread.v2/0\",\"debug\":true}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":true,\"type\":\"opened\"}",
+      "opened": ["https://teams.microsoft.com/l/meetup-join/19%3ameeting%40thread.v2/0"]
+    },
+    {
+      "name": "open sharepoint link",
+      "input": {
+        "json": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"open\",\"url\":\"https://contoso.sharepoint.com/:w:/r/sites/team/Doc.aspx?d=w1&csf=1\"}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":true,\"type\":\"opened\"}",
+      "opened": ["https://contoso.sharepoint.com/:w:/r/sites/team/Doc.aspx?d=w1&csf=1"]
+    },
+    {
+      "name": "open javascript",
+      "input": {
+        "json": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"open\",\"url\":\"javascript:alert(1)\"}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":false,\"error\":{\"code\":\"UNSUPPORTED_SCHEME\",\"message\":\"Only http and https URLs are allowed\"}}",
+      "opened": []
+    },
+    {
+      "name": "open file",
+      "input": {
+        "json": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"open\",\"url\":\"file:///etc/passwd\"}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":false,\"error\":{\"code\":\"UNSUPPORTED_SCHEME\",\"message\":\"Only http and https URLs are allowed\"}}",
+      "opened": []
+    },
+    {
+      "name": "open with CR LF",
+      "input": {
+        "json": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"open\",\"url\":\"https://example.com/\\r\\nx\"}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":false,\"error\":{\"code\":\"URL_FORBIDDEN_CHARS\",\"message\":\"URL contains whitespace or control characters\"}}",
+      "opened": []
+    },
+    {
+      "name": "open with space",
+      "input": {
+        "json": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"open\",\"url\":\"https://example.com/a b\",\"debug\":true}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":false,\"error\":{\"code\":\"URL_FORBIDDEN_CHARS\",\"message\":\"URL contains whitespace or control characters\"}}",
+      "opened": []
+    },
+    {
+      "name": "open with credentials",
+      "input": {
+        "json": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"open\",\"url\":\"https://user:pass@example.com/\"}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":false,\"error\":{\"code\":\"URL_HAS_CREDENTIALS\",\"message\":\"URLs with embedded credentials are not allowed\"}}",
+      "opened": []
+    },
+    {
+      "name": "open with backtick in query",
+      "input": {
+        "json": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"open\",\"url\":\"https://example.com/?q=`id`\"}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":false,\"error\":{\"code\":\"URL_FORBIDDEN_CHARS\",\"message\":\"URL contains characters that are not allowed\"}}",
+      "opened": []
+    },
+    {
+      "name": "open empty url",
+      "input": {
+        "json": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"open\",\"url\":\"\"}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":false,\"error\":{\"code\":\"INVALID_URL\",\"message\":\"URL must be a non-empty string\"}}",
+      "opened": []
+    },
+    {
+      "name": "open too long",
+      "input": {
+        "json": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"open\",\"url\":\"https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":false,\"error\":{\"code\":\"URL_TOO_LONG\",\"message\":\"URL is longer than 8192 characters\"}}",
+      "opened": []
+    },
+    {
+      "name": "open without url",
+      "input": {
+        "json": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"open\"}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":false,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"url must be text\"}}",
+      "opened": []
+    },
+    {
+      "name": "open with numeric url",
+      "input": {
+        "json": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"open\",\"url\":42}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":false,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"url must be text\"}}",
+      "opened": []
+    },
+    {
+      "name": "unsupported version",
+      "input": {
+        "json": "{\"v\":2,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"ping\"}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":false,\"error\":{\"code\":\"UNSUPPORTED_VERSION\",\"message\":\"Protocol version 2 is not supported\",\"protocol\":{\"min\":1,\"max\":1}}}",
+      "opened": []
+    },
+    {
+      "name": "version zero",
+      "input": {
+        "json": "{\"v\":0,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"ping\"}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":false,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Protocol version is missing or invalid\"}}",
+      "opened": []
+    },
+    {
+      "name": "version as text",
+      "input": {
+        "json": "{\"v\":\"1\",\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"ping\"}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":false,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Protocol version is missing or invalid\"}}",
+      "opened": []
+    },
+    {
+      "name": "debug as text",
+      "input": {
+        "json": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"ping\",\"debug\":\"yes\"}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":false,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"debug must be true or false\"}}",
+      "opened": []
+    },
+    {
+      "name": "missing type",
+      "input": {
+        "json": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\"}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":false,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Request type is missing\"}}",
+      "opened": []
+    },
+    {
+      "name": "unknown type",
+      "input": {
+        "json": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"type\":\"shell\",\"command\":\"rm -rf /\"}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"ok\":false,\"error\":{\"code\":\"UNKNOWN_TYPE\",\"message\":\"Unknown request type\"}}",
+      "opened": []
+    },
+    {
+      "name": "missing id",
+      "input": {
+        "json": "{\"v\":1,\"type\":\"ping\"}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":null,\"ok\":false,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Request id is missing or invalid\"}}",
+      "opened": []
+    },
+    {
+      "name": "id with spaces",
+      "input": {
+        "json": "{\"v\":1,\"id\":\"a b\",\"type\":\"ping\"}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":null,\"ok\":false,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Request id is missing or invalid\"}}",
+      "opened": []
+    },
+    {
+      "name": "array",
+      "input": {
+        "json": "[]"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":null,\"ok\":false,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Request must be an object\"}}",
+      "opened": []
+    },
+    {
+      "name": "null",
+      "input": {
+        "json": "null"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":null,\"ok\":false,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Request must be an object\"}}",
+      "opened": []
+    },
+    {
+      "name": "string",
+      "input": {
+        "json": "\"ping\""
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":null,\"ok\":false,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Request must be an object\"}}",
+      "opened": []
+    },
+    {
+      "name": "not json",
+      "input": {
+        "json": "{nope"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":null,\"ok\":false,\"error\":{\"code\":\"BAD_JSON\",\"message\":\"Message is not valid JSON\"}}",
+      "opened": []
+    },
+    {
+      "name": "trailing data",
+      "input": {
+        "json": "{} {}"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":null,\"ok\":false,\"error\":{\"code\":\"BAD_JSON\",\"message\":\"Message is not valid JSON\"}}",
+      "opened": []
+    },
+    {
+      "name": "empty frame",
+      "input": {
+        "json": ""
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":null,\"ok\":false,\"error\":{\"code\":\"BAD_JSON\",\"message\":\"Message is not valid JSON\"}}",
+      "opened": []
+    },
+    {
+      "name": "invalid UTF-8 in id",
+      "input": {
+        "hex": "1b0000007b2276223a312c226964223a22ff222c2274797065223a2278227d"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":null,\"ok\":false,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Request id is missing or invalid\"}}",
+      "opened": []
+    },
+    {
+      "name": "frame over 64 KiB",
+      "input": {
+        "hex": "01000100"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":null,\"ok\":false,\"error\":{\"code\":\"MESSAGE_TOO_LARGE\",\"message\":\"Frame of 65537 bytes exceeds 65536 bytes\"}}",
+      "opened": []
+    },
+    {
+      "name": "largest frame length",
+      "input": {
+        "hex": "ffffffff"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":null,\"ok\":false,\"error\":{\"code\":\"MESSAGE_TOO_LARGE\",\"message\":\"Frame of 4294967295 bytes exceeds 65536 bytes\"}}",
+      "opened": []
+    },
+    {
+      "name": "two frames answer the first only",
+      "input": {
+        "hex": "220000007b2276223a312c226964223a226669727374222c2274797065223a2270696e67227d230000007b2276223a312c226964223a227365636f6e64222c2274797065223a2270696e67227d"
+      },
+      "closeInput": false,
+      "response": "{\"v\":1,\"id\":\"first\",\"ok\":true,\"type\":\"pong\",\"host\":{\"version\":\"{{version}}\",\"platform\":\"{{platform}}\",\"protocol\":{\"min\":1,\"max\":1}}}",
+      "opened": []
+    },
+    {
+      "name": "input ends before a message",
+      "input": {
+        "hex": ""
+      },
+      "closeInput": true,
+      "response": "{\"v\":1,\"id\":null,\"ok\":false,\"error\":{\"code\":\"BAD_FRAME\",\"message\":\"Input ended before a message arrived\"}}",
+      "opened": []
+    },
+    {
+      "name": "input ends inside the header",
+      "input": {
+        "hex": "0500"
+      },
+      "closeInput": true,
+      "response": "{\"v\":1,\"id\":null,\"ok\":false,\"error\":{\"code\":\"BAD_FRAME\",\"message\":\"Input ended in the middle of a message\"}}",
+      "opened": []
+    },
+    {
+      "name": "input ends inside the body",
+      "input": {
+        "hex": "0a0000007b2276"
+      },
+      "closeInput": true,
+      "response": "{\"v\":1,\"id\":null,\"ok\":false,\"error\":{\"code\":\"BAD_FRAME\",\"message\":\"Input ended in the middle of a message\"}}",
+      "opened": []
+    }
+  ]
+}

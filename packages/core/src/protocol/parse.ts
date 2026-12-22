@@ -2,73 +2,15 @@ import { isRecord, type UnknownRecord } from '../guards.ts';
 import { err, ok, type Result } from '../result.ts';
 import {
   HOST_ERROR_CODES,
-  REQUEST_ID_PATTERN,
-  SUPPORTED_PROTOCOL,
   type HostError,
   type HostErrorCode,
   type HostInfo,
-  type HostRequest,
   type HostResponse,
   type ProtocolRange,
 } from './messages.ts';
 
-export interface RequestError extends HostError {
-  /** Id of the rejected request, when it could be read. */
-  readonly id: string | null;
-}
-
-function isRequestId(value: unknown): value is string {
-  return typeof value === 'string' && REQUEST_ID_PATTERN.test(value);
-}
-
 function isVersion(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
-}
-
-/** Reads a request sent by the extension. URLs are validated by the handler, not here. */
-export function parseRequest(value: unknown): Result<HostRequest, RequestError> {
-  if (!isRecord(value)) {
-    return err({ id: null, code: 'BAD_REQUEST', message: 'Request must be an object' });
-  }
-  const { id, v, type, debug } = value;
-  if (!isRequestId(id)) {
-    return err({ id: null, code: 'BAD_REQUEST', message: 'Request id is missing or invalid' });
-  }
-  const fail = (
-    code: HostErrorCode,
-    message: string,
-    extra: { protocol?: ProtocolRange } = {},
-  ): Result<never, RequestError> => err({ id, code, message, ...extra });
-
-  if (!isVersion(v)) {
-    return fail('BAD_REQUEST', 'Protocol version is missing or invalid');
-  }
-  if (v < SUPPORTED_PROTOCOL.min || v > SUPPORTED_PROTOCOL.max) {
-    return fail('UNSUPPORTED_VERSION', `Protocol version ${String(v)} is not supported`, {
-      protocol: SUPPORTED_PROTOCOL,
-    });
-  }
-  if (debug !== undefined && typeof debug !== 'boolean') {
-    return fail('BAD_REQUEST', 'debug must be true or false');
-  }
-  const base = debug === undefined ? { v, id } : { v, id, debug };
-
-  if (typeof type !== 'string') {
-    return fail('BAD_REQUEST', 'Request type is missing');
-  }
-  switch (type) {
-    case 'ping':
-      return ok({ ...base, type });
-    case 'open': {
-      const { url } = value;
-      if (typeof url !== 'string') {
-        return fail('BAD_REQUEST', 'url must be text');
-      }
-      return ok({ ...base, type, url });
-    }
-    default:
-      return fail('UNKNOWN_TYPE', 'Unknown request type');
-  }
 }
 
 export interface ResponseError {

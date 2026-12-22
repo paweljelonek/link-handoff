@@ -1,0 +1,159 @@
+{
+  "$comment": "Expected install paths of the native host (native-host/internal/paths) per platform; the previous host produced exactly these. Missing directory fields are unset.",
+  "cases": [
+    {
+      "name": "linux defaults",
+      "platform": "linux",
+      "dirs": {
+        "home": "/home/user"
+      },
+      "layout": {
+        "installDir": "/home/user/.local/share/link-handoff",
+        "binaryPath": "/home/user/.local/share/link-handoff/bin/link-handoff-host",
+        "logDir": "/home/user/.local/state/link-handoff"
+      },
+      "registrations": {
+        "edge": {
+          "manifestPath": "/home/user/.config/microsoft-edge/NativeMessagingHosts/dev.jazzcat.link_handoff.json",
+          "registryKey": null
+        }
+      }
+    },
+    {
+      "name": "linux absolute XDG directories",
+      "platform": "linux",
+      "dirs": {
+        "home": "/home/user",
+        "xdgConfigHome": "/xdg/config",
+        "xdgDataHome": "/xdg/data",
+        "xdgStateHome": "/xdg/state"
+      },
+      "layout": {
+        "installDir": "/xdg/data/link-handoff",
+        "binaryPath": "/xdg/data/link-handoff/bin/link-handoff-host",
+        "logDir": "/xdg/state/link-handoff"
+      },
+      "registrations": {
+        "edge": {
+          "manifestPath": "/xdg/config/microsoft-edge/NativeMessagingHosts/dev.jazzcat.link_handoff.json",
+          "registryKey": null
+        }
+      }
+    },
+    {
+      "name": "linux relative XDG directories are ignored",
+      "platform": "linux",
+      "dirs": {
+        "home": "/home/user",
+        "xdgConfigHome": "config",
+        "xdgDataHome": "./data",
+        "xdgStateHome": "~/state"
+      },
+      "layout": {
+        "installDir": "/home/user/.local/share/link-handoff",
+        "binaryPath": "/home/user/.local/share/link-handoff/bin/link-handoff-host",
+        "logDir": "/home/user/.local/state/link-handoff"
+      },
+      "registrations": {
+        "edge": {
+          "manifestPath": "/home/user/.config/microsoft-edge/NativeMessagingHosts/dev.jazzcat.link_handoff.json",
+          "registryKey": null
+        }
+      }
+    },
+    {
+      "name": "macOS",
+      "platform": "darwin",
+      "dirs": {
+        "home": "/Users/user"
+      },
+      "layout": {
+        "installDir": "/Users/user/Library/Application Support/link-handoff",
+        "binaryPath": "/Users/user/Library/Application Support/link-handoff/bin/link-handoff-host",
+        "logDir": "/Users/user/Library/Logs/link-handoff"
+      },
+      "registrations": {
+        "edge": {
+          "manifestPath": "/Users/user/Library/Application Support/Microsoft Edge/NativeMessagingHosts/dev.jazzcat.link_handoff.json",
+          "registryKey": null
+        }
+      }
+    },
+    {
+      "name": "macOS ignores XDG directories",
+      "platform": "darwin",
+      "dirs": {
+        "home": "/Users/user",
+        "xdgConfigHome": "/xdg/config",
+        "xdgDataHome": "/xdg/data"
+      },
+      "layout": {
+        "installDir": "/Users/user/Library/Application Support/link-handoff",
+        "binaryPath": "/Users/user/Library/Application Support/link-handoff/bin/link-handoff-host",
+        "logDir": "/Users/user/Library/Logs/link-handoff"
+      },
+      "registrations": {
+        "edge": {
+          "manifestPath": "/Users/user/Library/Application Support/Microsoft Edge/NativeMessagingHosts/dev.jazzcat.link_handoff.json",
+          "registryKey": null
+        }
+      }
+    },
+    {
+      "name": "windows LOCALAPPDATA",
+      "platform": "win32",
+      "dirs": {
+        "home": "C:\\Users\\user",
+        "localAppData": "D:\\Profiles\\user\\Local"
+      },
+      "layout": {
+        "installDir": "D:\\Profiles\\user\\Local\\link-handoff",
+        "binaryPath": "D:\\Profiles\\user\\Local\\link-handoff\\bin\\link-handoff-host.exe",
+        "logDir": "D:\\Profiles\\user\\Local\\link-handoff\\logs"
+      },
+      "registrations": {
+        "edge": {
+          "manifestPath": "D:\\Profiles\\user\\Local\\link-handoff\\manifests\\edge\\dev.jazzcat.link_handoff.json",
+          "registryKey": "HKCU\\Software\\Microsoft\\Edge\\NativeMessagingHosts\\dev.jazzcat.link_handoff"
+        }
+      }
+    },
+    {
+      "name": "windows without LOCALAPPDATA",
+      "platform": "win32",
+      "dirs": {
+        "home": "C:\\Users\\user"
+      },
+      "layout": {
+        "installDir": "C:\\Users\\user\\AppData\\Local\\link-handoff",
+        "binaryPath": "C:\\Users\\user\\AppData\\Local\\link-handoff\\bin\\link-handoff-host.exe",
+        "logDir": "C:\\Users\\user\\AppData\\Local\\link-handoff\\logs"
+      },
+      "registrations": {
+        "edge": {
+          "manifestPath": "C:\\Users\\user\\AppData\\Local\\link-handoff\\manifests\\edge\\dev.jazzcat.link_handoff.json",
+          "registryKey": "HKCU\\Software\\Microsoft\\Edge\\NativeMessagingHosts\\dev.jazzcat.link_handoff"
+        }
+      }
+    },
+    {
+      "name": "windows relative LOCALAPPDATA is ignored",
+      "platform": "win32",
+      "dirs": {
+        "home": "C:\\Users\\user",
+        "localAppData": "AppData\\Local"
+      },
+      "layout": {
+        "installDir": "C:\\Users\\user\\AppData\\Local\\link-handoff",
+        "binaryPath": "C:\\Users\\user\\AppData\\Local\\link-handoff\\bin\\link-handoff-host.exe",
+        "logDir": "C:\\Users\\user\\AppData\\Local\\link-handoff\\logs"
+      },
+      "registrations": {
+        "edge": {
+          "manifestPath": "C:\\Users\\user\\AppData\\Local\\link-handoff\\manifests\\edge\\dev.jazzcat.link_handoff.json",
+          "registryKey": "HKCU\\Software\\Microsoft\\Edge\\NativeMessagingHosts\\dev.jazzcat.link_handoff"
+        }
+      }
+    }
+  ]
+}

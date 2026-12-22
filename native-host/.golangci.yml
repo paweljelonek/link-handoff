@@ -1,0 +1,81 @@
+version: '2'
+
+run:
+  build-tags:
+    - linkhandoff_test
+
+linters:
+  default: none
+  enable:
+    - depguard
+    - errcheck
+    - errorlint
+    - forbidigo
+    - gosec
+    - govet
+    - ineffassign
+    - misspell
+    - nolintlint
+    - revive
+    - staticcheck
+    - unconvert
+    - unparam
+    - unused
+  settings:
+    errcheck:
+      exclude-functions:
+        # Nothing useful can be done when printing to stdout or stderr fails.
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+    depguard:
+      rules:
+        main:
+          list-mode: strict
+          allow:
+            - $gostd
+            - github.com/paweljelonek/link-handoff/native-host
+            - golang.org/x/sys/windows
+          deny:
+            - pkg: net
+              desc: the host never uses the network
+            - pkg: net/http
+              desc: the host never uses the network
+    forbidigo:
+      forbid:
+        - pattern: ^panic$
+          msg: return an error instead
+        - pattern: ^os\.Exit$
+          msg: exit only from main
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    revive:
+      rules:
+        - name: exported
+        - name: package-comments
+        - name: var-naming
+        - name: indent-error-flow
+        - name: error-strings
+        - name: unused-parameter
+  exclusions:
+    rules:
+      # Tests build frames from small literal values, read fixtures from the
+      # repository and start the host binaries they build.
+      - path: _test\.go
+        linters:
+          - gosec
+        text: G115|G204|G304
+      - path: cmd/link-handoff-host/
+        linters:
+          - forbidigo
+        text: os\.Exit
+
+formatters:
+  enable:
+    - gofmt
+    - goimports

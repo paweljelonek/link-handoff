@@ -1,0 +1,7 @@
+module github.com/paweljelonek/link-handoff/native-host
+
+go 1.27
+
+toolchain go1.27.5
+
+require golang.org/x/sys v0.51.0

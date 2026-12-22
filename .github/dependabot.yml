@@ -14,3 +14,13 @@ updates:
     schedule:
       interval: weekly
     target-branch: develop
+  - package-ecosystem: gomod
+    directories:
+      - /native-host
+      - /native-host/tools
+    schedule:
+      interval: weekly
+    target-branch: develop
+    groups:
+      go-tools:
+        patterns: ['*']

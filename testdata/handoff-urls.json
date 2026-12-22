@@ -1,0 +1,753 @@
+{
+  "$comment": "URL vectors shared by the extension (packages/core validateOpenableUrl) and the native host (native-host/internal/urlcheck). An object input expands to prefix padded with pad up to length characters. A host result that is ok returns the input unchanged.",
+  "vectors": [
+    {
+      "name": "https root",
+      "input": "https://example.com/",
+      "extension": {
+        "ok": true,
+        "value": "https://example.com/"
+      },
+      "host": {
+        "ok": true
+      }
+    },
+    {
+      "name": "http with path, query and fragment",
+      "input": "http://example.com/a/b?x=1&y=2#frag",
+      "extension": {
+        "ok": true,
+        "value": "http://example.com/a/b?x=1&y=2#frag"
+      },
+      "host": {
+        "ok": true
+      }
+    },
+    {
+      "name": "explicit port",
+      "input": "https://example.com:8443/path",
+      "extension": {
+        "ok": true,
+        "value": "https://example.com:8443/path"
+      },
+      "host": {
+        "ok": true
+      }
+    },
+    {
+      "name": "default port kept as sent",
+      "input": "https://example.com:443/",
+      "extension": {
+        "ok": true,
+        "value": "https://example.com/"
+      },
+      "host": {
+        "ok": true
+      }
+    },
+    {
+      "name": "ipv4 host",
+      "input": "http://127.0.0.1/",
+      "extension": {
+        "ok": true,
+        "value": "http://127.0.0.1/"
+      },
+      "host": {
+        "ok": true
+      }
+    },
+    {
+      "name": "ipv6 host with port",
+      "input": "http://[::1]:8080/",
+      "extension": {
+        "ok": true,
+        "value": "http://[::1]:8080/"
+      },
+      "host": {
+        "ok": true
+      }
+    },
+    {
+      "name": "punycode host",
+      "input": "https://xn--bcher-kva.de/stra%C3%9Fe",
+      "extension": {
+        "ok": true,
+        "value": "https://xn--bcher-kva.de/stra%C3%9Fe"
+      },
+      "host": {
+        "ok": true
+      }
+    },
+    {
+      "name": "percent-encoded path and query",
+      "input": "https://example.com/%20space?q=%22x%22",
+      "extension": {
+        "ok": true,
+        "value": "https://example.com/%20space?q=%22x%22"
+      },
+      "host": {
+        "ok": true
+      }
+    },
+    {
+      "name": "shell metacharacters &|^% stay one argument",
+      "input": "https://example.com/a^b|c?d=e&f=g%25h|i^j",
+      "extension": {
+        "ok": true,
+        "value": "https://example.com/a%5Eb|c?d=e&f=g%25h|i^j"
+      },
+      "host": {
+        "ok": true
+      }
+    },
+    {
+      "name": "braces and tilde",
+      "input": "https://example.com/~user?q={a}",
+      "extension": {
+        "ok": true,
+        "value": "https://example.com/~user?q={a}"
+      },
+      "host": {
+        "ok": true
+      }
+    },
+    {
+      "name": "single quote in query",
+      "input": "https://example.com/?q='x'",
+      "extension": {
+        "ok": true,
+        "value": "https://example.com/?q=%27x%27"
+      },
+      "host": {
+        "ok": true
+      }
+    },
+    {
+      "name": "stray percent sign",
+      "input": "https://example.com/%zz?q=%#%",
+      "extension": {
+        "ok": true,
+        "value": "https://example.com/%zz?q=%#%"
+      },
+      "host": {
+        "ok": true
+      }
+    },
+    {
+      "name": "safe links wrapper",
+      "input": "https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fexample.com%2F&data=05%7C01%7C&reserved=0",
+      "extension": {
+        "ok": true,
+        "value": "https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fexample.com%2F&data=05%7C01%7C&reserved=0"
+      },
+      "host": {
+        "ok": true
+      }
+    },
+    {
+      "name": "sharepoint document",
+      "input": "https://contoso.sharepoint.com/:w:/r/sites/team/Doc.aspx?d=w1&csf=1&web=1",
+      "extension": {
+        "ok": true,
+        "value": "https://contoso.sharepoint.com/:w:/r/sites/team/Doc.aspx?d=w1&csf=1&web=1"
+      },
+      "host": {
+        "ok": true
+      }
+    },
+    {
+      "name": "teams meeting link",
+      "input": "https://teams.microsoft.com/l/meetup-join/19%3ameeting_abc%40thread.v2/0?context=%7b%22Tid%22%3a%22x%22%7d",
+      "extension": {
+        "ok": true,
+        "value": "https://teams.microsoft.com/l/meetup-join/19%3ameeting_abc%40thread.v2/0?context=%7b%22Tid%22%3a%22x%22%7d"
+      },
+      "host": {
+        "ok": true
+      }
+    },
+    {
+      "name": "longest url",
+      "input": {
+        "prefix": "https://example.com/",
+        "pad": "a",
+        "length": 8192
+      },
+      "extension": {
+        "ok": true,
+        "value": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "host": {
+        "ok": true
+      }
+    },
+    {
+      "name": "empty",
+      "input": "",
+      "extension": {
+        "ok": false,
+        "code": "INVALID_URL"
+      },
+      "host": {
+        "ok": false,
+        "code": "INVALID_URL"
+      }
+    },
+    {
+      "name": "no scheme",
+      "input": "example.com",
+      "extension": {
+        "ok": false,
+        "code": "INVALID_URL"
+      },
+      "host": {
+        "ok": false,
+        "code": "INVALID_URL"
+      }
+    },
+    {
+      "name": "protocol-relative",
+      "input": "//example.com/",
+      "extension": {
+        "ok": false,
+        "code": "INVALID_URL"
+      },
+      "host": {
+        "ok": false,
+        "code": "INVALID_URL"
+      }
+    },
+    {
+      "name": "scheme only",
+      "input": "https://",
+      "extension": {
+        "ok": false,
+        "code": "INVALID_URL"
+      },
+      "host": {
+        "ok": false,
+        "code": "INVALID_URL"
+      }
+    },
+    {
+      "name": "empty host",
+      "input": "https:///path",
+      "extension": {
+        "ok": true,
+        "value": "https://path/"
+      },
+      "host": {
+        "ok": false,
+        "code": "INVALID_URL"
+      }
+    },
+    {
+      "name": "upper-case scheme",
+      "input": "HTTPS://example.com/",
+      "extension": {
+        "ok": true,
+        "value": "https://example.com/"
+      },
+      "host": {
+        "ok": false,
+        "code": "INVALID_URL"
+      }
+    },
+    {
+      "name": "upper-case host",
+      "input": "https://EXAMPLE.com/",
+      "extension": {
+        "ok": true,
+        "value": "https://example.com/"
+      },
+      "host": {
+        "ok": false,
+        "code": "INVALID_URL"
+      }
+    },
+    {
+      "name": "missing slashes",
+      "input": "https:example.com/",
+      "extension": {
+        "ok": true,
+        "value": "https://example.com/"
+      },
+      "host": {
+        "ok": false,
+        "code": "INVALID_URL"
+      }
+    },
+    {
+      "name": "missing path",
+      "input": "https://example.com",
+      "extension": {
+        "ok": true,
+        "value": "https://example.com/"
+      },
+      "host": {
+        "ok": false,
+        "code": "INVALID_URL"
+      }
+    },
+    {
+      "name": "query right after host",
+      "input": "https://example.com?q=1",
+      "extension": {
+        "ok": true,
+        "value": "https://example.com/?q=1"
+      },
+      "host": {
+        "ok": false,
+        "code": "INVALID_URL"
+      }
+    },
+    {
+      "name": "port out of range",
+      "input": "https://example.com:99999/",
+      "extension": {
+        "ok": false,
+        "code": "INVALID_URL"
+      },
+      "host": {
+        "ok": false,
+        "code": "INVALID_URL"
+      }
+    },
+    {
+      "name": "non-numeric port",
+      "input": "https://example.com:http/",
+      "extension": {
+        "ok": false,
+        "code": "INVALID_URL"
+      },
+      "host": {
+        "ok": false,
+        "code": "INVALID_URL"
+      }
+    },
+    {
+      "name": "unclosed ipv6",
+      "input": "https://[::1/",
+      "extension": {
+        "ok": false,
+        "code": "INVALID_URL"
+      },
+      "host": {
+        "ok": false,
+        "code": "INVALID_URL"
+      }
+    },
+    {
+      "name": "percent in host",
+      "input": "https://exa%mple.com/",
+      "extension": {
+        "ok": false,
+        "code": "INVALID_URL"
+      },
+      "host": {
+        "ok": false,
+        "code": "INVALID_URL"
+      }
+    },
+    {
+      "name": "invalid scheme syntax",
+      "input": "1http://example.com/",
+      "extension": {
+        "ok": false,
+        "code": "INVALID_URL"
+      },
+      "host": {
+        "ok": false,
+        "code": "INVALID_URL"
+      }
+    },
+    {
+      "name": "javascript",
+      "input": "javascript:alert(1)",
+      "extension": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      },
+      "host": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      }
+    },
+    {
+      "name": "javascript mixed case",
+      "input": "JaVaScRiPt:alert(document.cookie)",
+      "extension": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      },
+      "host": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      }
+    },
+    {
+      "name": "javascript with comment trick",
+      "input": "javascript://example.com/%0Aalert(1)",
+      "extension": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      },
+      "host": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      }
+    },
+    {
+      "name": "file",
+      "input": "file:///etc/passwd",
+      "extension": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      },
+      "host": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      }
+    },
+    {
+      "name": "windows file",
+      "input": "file://C:/Windows/System32/calc.exe",
+      "extension": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      },
+      "host": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      }
+    },
+    {
+      "name": "data",
+      "input": "data:text/html,<script>alert(1)</script>",
+      "extension": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      },
+      "host": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      }
+    },
+    {
+      "name": "vbscript",
+      "input": "vbscript:msgbox",
+      "extension": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      },
+      "host": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      }
+    },
+    {
+      "name": "custom scheme",
+      "input": "ms-teams://l/chat",
+      "extension": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      },
+      "host": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      }
+    },
+    {
+      "name": "mailto",
+      "input": "mailto:a@example.com",
+      "extension": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      },
+      "host": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      }
+    },
+    {
+      "name": "host and port without scheme",
+      "input": "localhost:8080",
+      "extension": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      },
+      "host": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      }
+    },
+    {
+      "name": "ftp",
+      "input": "ftp://example.com/",
+      "extension": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      },
+      "host": {
+        "ok": false,
+        "code": "UNSUPPORTED_SCHEME"
+      }
+    },
+    {
+      "name": "space",
+      "input": "https://example.com/a b",
+      "extension": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      },
+      "host": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      }
+    },
+    {
+      "name": "CR LF header injection",
+      "input": "https://example.com/\r\nSet-Cookie:x=1",
+      "extension": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      },
+      "host": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      }
+    },
+    {
+      "name": "line feed",
+      "input": "https://example.com/\nfoo",
+      "extension": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      },
+      "host": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      }
+    },
+    {
+      "name": "tab in host",
+      "input": "https://exa\tmple.com/",
+      "extension": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      },
+      "host": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      }
+    },
+    {
+      "name": "NUL",
+      "input": "https://example.com/\u0000",
+      "extension": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      },
+      "host": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      }
+    },
+    {
+      "name": "DEL",
+      "input": "https://example.com/\u007f",
+      "extension": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      },
+      "host": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      }
+    },
+    {
+      "name": "C1 control",
+      "input": "https://example.com/\u0085",
+      "extension": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      },
+      "host": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      }
+    },
+    {
+      "name": "line separator",
+      "input": "https://example.com/\u2028",
+      "extension": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      },
+      "host": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      }
+    },
+    {
+      "name": "backtick in query",
+      "input": "https://example.com/?q=`id`",
+      "extension": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      },
+      "host": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      }
+    },
+    {
+      "name": "double quote",
+      "input": "https://example.com/\"quoted\"",
+      "extension": {
+        "ok": true,
+        "value": "https://example.com/%22quoted%22"
+      },
+      "host": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      }
+    },
+    {
+      "name": "argument injection quote",
+      "input": "https://example.com/\" --new-window \"x",
+      "extension": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      },
+      "host": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      }
+    },
+    {
+      "name": "angle brackets",
+      "input": "https://example.com/<script>",
+      "extension": {
+        "ok": true,
+        "value": "https://example.com/%3Cscript%3E"
+      },
+      "host": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      }
+    },
+    {
+      "name": "backslash",
+      "input": "https://example.com/a\\b",
+      "extension": {
+        "ok": true,
+        "value": "https://example.com/a/b"
+      },
+      "host": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      }
+    },
+    {
+      "name": "backtick in path",
+      "input": "https://example.com/`x`",
+      "extension": {
+        "ok": true,
+        "value": "https://example.com/%60x%60"
+      },
+      "host": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      }
+    },
+    {
+      "name": "unicode host",
+      "input": "https://b\u00fccher.de/",
+      "extension": {
+        "ok": true,
+        "value": "https://xn--bcher-kva.de/"
+      },
+      "host": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      }
+    },
+    {
+      "name": "unicode path",
+      "input": "https://example.com/stra\u00dfe",
+      "extension": {
+        "ok": true,
+        "value": "https://example.com/stra%C3%9Fe"
+      },
+      "host": {
+        "ok": false,
+        "code": "URL_FORBIDDEN_CHARS"
+      }
+    },
+    {
+      "name": "credentials",
+      "input": "https://user:pass@example.com/",
+      "extension": {
+        "ok": false,
+        "code": "URL_HAS_CREDENTIALS"
+      },
+      "host": {
+        "ok": false,
+        "code": "URL_HAS_CREDENTIALS"
+      }
+    },
+    {
+      "name": "user name",
+      "input": "https://user@example.com/",
+      "extension": {
+        "ok": false,
+        "code": "URL_HAS_CREDENTIALS"
+      },
+      "host": {
+        "ok": false,
+        "code": "URL_HAS_CREDENTIALS"
+      }
+    },
+    {
+      "name": "empty user info",
+      "input": "http://@example.com/",
+      "extension": {
+        "ok": true,
+        "value": "http://example.com/"
+      },
+      "host": {
+        "ok": false,
+        "code": "URL_HAS_CREDENTIALS"
+      }
+    },
+    {
+      "name": "host confusion with at sign",
+      "input": "https://example.com@evil.example/",
+      "extension": {
+        "ok": false,
+        "code": "URL_HAS_CREDENTIALS"
+      },
+      "host": {
+        "ok": false,
+        "code": "URL_HAS_CREDENTIALS"
+      }
+    },
+    {
+      "name": "too long",
+      "input": {
+        "prefix": "https://example.com/",
+        "pad": "a",
+        "length": 8193
+      },
+      "extension": {
+        "ok": false,
+        "code": "URL_TOO_LONG"
+      },
+      "host": {
+        "ok": false,
+        "code": "URL_TOO_LONG"
+      }
+    }
+  ]
+}
