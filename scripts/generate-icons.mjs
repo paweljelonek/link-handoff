@@ -4,11 +4,12 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { crc32, deflateSync } from 'node:zlib';
 
-const SIZES = [16, 32, 48, 128];
 const SUPERSAMPLING = 4;
+// The "on" icon is also the extension's icon (all manifest sizes); the "off"
+// icon only appears in the toolbar (16 and 32).
 const THEMES = {
-  on: [0x25, 0x63, 0xeb],
-  off: [0x9c, 0xa3, 0xaf],
+  on: { color: [0x25, 0x63, 0xeb], sizes: [16, 32, 48, 128] },
+  off: { color: [0x9c, 0xa3, 0xaf], sizes: [16, 32] },
 };
 const WHITE = [0xff, 0xff, 0xff];
 const OPAQUE = 255;
@@ -108,10 +109,10 @@ function encodePng(size, pixels) {
 }
 
 await mkdir(outDir, { recursive: true });
-for (const [theme, background] of Object.entries(THEMES)) {
-  for (const size of SIZES) {
+for (const [theme, { color, sizes }] of Object.entries(THEMES)) {
+  for (const size of sizes) {
     const file = new URL(`icon-${theme}-${size}.png`, outDir);
-    await writeFile(file, encodePng(size, render(size, background)));
+    await writeFile(file, encodePng(size, render(size, color)));
   }
 }
 process.stdout.write(`Icons written to ${outDir.pathname}\n`);

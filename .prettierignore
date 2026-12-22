@@ -1,6 +1,5 @@
 .plan/
 dist/
-dist-test/
 coverage/
 artifacts/
 package-lock.json

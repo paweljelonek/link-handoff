@@ -33,6 +33,9 @@
     "package": "npm run build && node scripts/package-extension.mjs",
     "package:host": "npm run build:host -- --target all && node scripts/package-host.mjs",
     "checksums": "node scripts/checksums.mjs",
+    "icons": "node scripts/generate-icons.mjs",
+    "key:new": "node scripts/generate-key.mjs",
+    "key:id": "node scripts/extension-id.mjs",
     "vuln:host": "cd native-host && go tool -modfile=tools/go.mod govulncheck ./...",
     "fuzz:host": "node scripts/fuzz-host.mjs"
   },

@@ -36,8 +36,8 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
+      # Go tests run once per system in the native-host job below.
       - run: npm run test:coverage
-      - run: npm run test:host
       - run: npm run build
 
   host-security:

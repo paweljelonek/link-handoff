@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -147,7 +148,13 @@ func TestOSFileSystem(t *testing.T) {
 	if err := fs.Append(filepath.Join(dir, "missing", "x.log"), "x"); err == nil {
 		t.Error("Append into a missing directory succeeded")
 	}
-	if _, _, err := fs.Size(filepath.Join(file+".1", "child")); err == nil {
+	// A path below a file is an error on Unix (ENOTDIR) but simply missing on Windows.
+	_, exists, err := fs.Size(filepath.Join(file+".1", "child"))
+	if runtime.GOOS == "windows" {
+		if exists || err != nil {
+			t.Errorf("Size below a file = %v, %v; want missing", exists, err)
+		}
+	} else if err == nil {
 		t.Error("Size below a file succeeded")
 	}
 }

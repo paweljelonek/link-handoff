@@ -2,7 +2,7 @@
   "name": "@link-handoff/core",
   "version": "0.1.0",
   "private": true,
-  "description": "Pure logic shared by the Link Handoff extension and native host: URL rules, configuration and protocol.",
+  "description": "Pure logic of the Link Handoff extension: URL rules, configuration, link classification and the native messaging protocol.",
   "license": "MIT",
   "author": "Pawel Jelonek",
   "type": "module",

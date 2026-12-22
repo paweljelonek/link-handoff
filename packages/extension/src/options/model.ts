@@ -120,7 +120,7 @@ export function describeLoadProblem(problem: MigrationError): string {
   );
 }
 
-export type Tone = 'ok' | 'warning' | 'error' | 'neutral';
+type Tone = 'ok' | 'warning' | 'error' | 'neutral';
 
 export interface StatusMessage {
   readonly tone: Tone;

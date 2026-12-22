@@ -16,8 +16,8 @@ export interface ActionPort {
   apply(appearance: ActionAppearance): Promise<void>;
 }
 
-export const BADGE_OFF = 'OFF';
-export const BADGE_ERROR = '!';
+const BADGE_OFF = 'OFF';
+const BADGE_ERROR = '!';
 const COLOR_OFF = '#6b7280';
 const COLOR_ERROR = '#b91c1c';
 const COLOR_NONE = '#2563eb';

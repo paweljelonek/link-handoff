@@ -1,6 +1,5 @@
 // Builds the Go native host for one or more targets into native-host/dist/.
-// Usage: node scripts/build-host.mjs [--test] [--target <platform>-<arch>|current|all]
-//   --test   includes the test opener (build tag linkhandoff_test), output in native-host/dist-test/
+// Usage: node scripts/build-host.mjs [--target <platform>-<arch>|current|all]
 import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +19,6 @@ const NODE_ARCH = { x64: 'x64', arm64: 'arm64' };
 
 const { values } = parseArgs({
   options: {
-    test: { type: 'boolean', default: false },
     target: { type: 'string', default: 'current' },
   },
 });
@@ -53,7 +51,6 @@ const extensionIds = Object.entries(idConfig)
   .filter(([key, value]) => !key.startsWith('$') && typeof value === 'string' && value !== '')
   .map(([, value]) => value);
 
-const outDir = values.test ? 'dist-test' : 'dist';
 const ldflags = [
   '-s',
   '-w',
@@ -63,11 +60,8 @@ const ldflags = [
 
 for (const name of selectTargets(values.target)) {
   const { goos, goarch } = TARGETS[name];
-  const output = `${outDir}/link-handoff-host-${name}${goos === 'windows' ? '.exe' : ''}`;
+  const output = `dist/link-handoff-host-${name}${goos === 'windows' ? '.exe' : ''}`;
   const args = ['build', '-trimpath', '-buildvcs=false', '-ldflags', ldflags, '-o', output];
-  if (values.test) {
-    args.push('-tags', 'linkhandoff_test');
-  }
   args.push('./cmd/link-handoff-host');
   execFileSync('go', args, {
     cwd: moduleDir,

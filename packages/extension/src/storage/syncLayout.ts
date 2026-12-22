@@ -7,7 +7,7 @@ import { isRecord, err, ok, type Config, type Result, type SourceRule } from '@l
  */
 export const META_KEY = 'meta';
 export const EXCEPTIONS_KEY = 'exceptions';
-export const SOURCE_KEY_PREFIX = 'source:';
+const SOURCE_KEY_PREFIX = 'source:';
 
 const KIBIBYTE = 1024;
 const ITEM_BUDGET_KIBIBYTES = 7;
@@ -15,7 +15,7 @@ const TOTAL_BUDGET_KIBIBYTES = 96;
 /** Per-item budget, below the 8 KiB browser quota to leave a margin. */
 export const SYNC_ITEM_BUDGET_BYTES = ITEM_BUDGET_KIBIBYTES * KIBIBYTE;
 /** Total budget, below the 100 KiB browser quota. */
-export const SYNC_TOTAL_BUDGET_BYTES = TOTAL_BUDGET_KIBIBYTES * KIBIBYTE;
+const SYNC_TOTAL_BUDGET_BYTES = TOTAL_BUDGET_KIBIBYTES * KIBIBYTE;
 
 interface SyncMeta {
   readonly schemaVersion: number;
@@ -26,7 +26,7 @@ interface SyncMeta {
   readonly sourceOrder: readonly string[];
 }
 
-export function sourceKey(id: string): string {
+function sourceKey(id: string): string {
   return `${SOURCE_KEY_PREFIX}${id}`;
 }
 
